@@ -98,12 +98,12 @@
                 <li><a href="../">Home</a></li>
                 <li><a href="../teahouse">Teahouse</a></li>
                 <li><a href="../collections">Collections</a></li>
-                <li><a href="../analysis"><u>Analysis</u></a></li>
+                <li><a href="../analysis"><u>Workbench</u></a></li>
             </ul>
         </nav>
         <nav id="breadcrumb" aria-label="breadcrumb">
             <a href="../">Home</a> &rsaquo;
-            <a href="../analysis">Analysis</a> &rsaquo;
+            <a href="../analysis">Workbench</a> &rsaquo;
             <span aria-current="page">Harmony Korine interviews</span>
         </nav>
     </header>
@@ -357,7 +357,10 @@
             const initial = fromHash();
             if (initial) selectInterview(initial, true);
         }).catch(err => {
-            listRoot.innerHTML = `<li class="lost">Couldn’t load the interview archive: ${String(err.message || err)}.</li>`;
+            const li = document.createElement('li');
+            li.className = 'lost';
+            li.textContent = `Couldn’t load the interview archive: ${String(err?.message || err)}.`;
+            listRoot.replaceChildren(li);
         });
     </script>
 

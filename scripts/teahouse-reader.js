@@ -1,6 +1,7 @@
 (function () {
   const works = window.TEAHOUSE_WORKS || {};
-  const workEntries = Object.values(works);
+  const worksBySlug = new Map(Object.entries(works));
+  const workEntries = Array.from(worksBySlug.values());
   const content = document.getElementById('reader-content');
   const status = document.getElementById('reader-status');
   const title = document.getElementById('reader-title');
@@ -32,12 +33,83 @@
     return;
   }
 
-  const params = new URLSearchParams(window.location.search);
-  const requestedSlug = normalizeSlug(params.get('work') || params.get('slug'));
-  const activeWork = works[requestedSlug] || workEntries[0];
+  function renderMissingWork(requestedName) {
+    const requested = String(requestedName || '').trim();
+    const noWorks = workEntries.length === 0;
+    const heading = noWorks
+      ? 'The Teahouse is still brewing.'
+      : requested
+        ? 'This story never made it onto paper.'
+        : 'Nothing on this shelf yet.';
+    const summaryText = noWorks
+      ? 'No imported works are available yet.'
+      : requested
+        ? `We have nothing filed under “${requested}”.`
+        : 'Pick a story from the Teahouse and I’ll have it ready.';
 
-  if (!activeWork) {
-    content.innerHTML = '<div class="reader-empty">No imported works are available yet.</div>';
+    document.title = `${heading} | The Teahouse Reader`;
+    title.textContent = heading;
+    if (summary) summary.textContent = summaryText;
+    if (status) status.textContent = 'Teahouse Reader · lost and found';
+
+    const quips = [
+      'It\'s a bit lonely in here.',
+      'It may have been eaten by a raccoon. They like eating these things, actually.',
+      'Perhaps it is still in a drawer somewhere. My wallet is somewhere there, too.',
+      'The characters walked out mid-scene.',
+      'Not even the footnotes survived, damn.',
+      'Even we gave up looking.'
+    ];
+    const quip = quips[Math.floor(Math.random() * quips.length)];
+
+    let body;
+    if (noWorks) {
+      body = '<p>No imported works are available yet.</p>';
+    } else if (requested) {
+      body = `
+        <p>We checked everywhere we could, including the suspiciously empty folder marked “${escapeHTML(requested)}”, but there is nothing here to read.</p>
+        <p class="reader-missing-quip">${escapeHTML(quip)}</p>`;
+    } else {
+      body = '<p>You reached the reader without picking a story. There are plenty waiting in the Teahouse, though — choose one and have some fun.</p>';
+    }
+
+    content.innerHTML = `
+      <div class="reader-empty reader-missing">
+        <p><strong>${escapeHTML(heading)}</strong></p>
+        ${body}
+        <p><a href="../teahouse">Back to the Teahouse</a> · <a href="../">Back home</a></p>
+      </div>
+    `;
+
+    // leave no half-wired reader controls behind on a dead end
+    if (cover) { cover.hidden = true; cover.removeAttribute('src'); }
+    if (metadataGrid) metadataGrid.replaceChildren();
+    if (notesSection) notesSection.style.display = 'none';
+    if (downloadStatus) downloadStatus.textContent = '';
+    [ao3LinkTop, ao3Link, downloadHtmlButton, downloadEpubButton, downloadPdfButton].forEach(el => {
+      if (el) el.hidden = true;
+    });
+    if (tocList) tocList.replaceChildren();
+    if (tocTitle) tocTitle.textContent = heading;
+    if (tocSummary) tocSummary.textContent = summaryText;
+    if (tocStatus) tocStatus.textContent = 'Teahouse Reader · lost and found';
+    if (chapterStatus) chapterStatus.textContent = 'No chapters to show';
+    if (chapterSelect) { chapterSelect.replaceChildren(); chapterSelect.disabled = true; }
+    if (prevButton) prevButton.disabled = true;
+    if (nextButton) nextButton.disabled = true;
+    if (tocToggle) tocToggle.hidden = true;
+    if (tocPanel) { tocPanel.classList.remove('open'); tocPanel.setAttribute('aria-hidden', 'true'); }
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const hasRequest = params.has('work') || params.has('slug');
+  const requestedName = (params.get('work') ?? params.get('slug') ?? '').trim();
+  const requestedSlug = normalizeSlug(requestedName);
+  // an unknown story is not an invitation to shove a different one in its place
+  const rawWork = hasRequest ? worksBySlug.get(requestedSlug) : workEntries[0];
+
+  if (!rawWork) {
+    renderMissingWork(requestedName);
     return;
   }
 
@@ -48,28 +120,33 @@
   let abortController = null;
   let epubCover = null;
 
-  const coverImages = {
-    'as': 'https://file.garden/aNtAfG887DiA_7lO/stories/as.png',
-    'as-it-is-when-it-was': 'https://file.garden/aNtAfG887DiA_7lO/stories/aiiwiw.png',
-    'brandemburgo': 'https://file.garden/aNtAfG887DiA_7lO/brandemburgo.png',
-    'cidada-do-terceiro-milenio': 'https://file.garden/aNtAfG887DiA_7lO/cidad%C3%A3%20do%20terceiro%20mil%C3%AAnio.png',
-    'entao-voce-acredita-em-milagres': 'https://i.imgur.com/tozI9ow.png',
-    'guanabara-s-a': 'https://i.imgur.com/4h551pT.jpeg',
-    'half-a-person': 'https://file.garden/aNtAfG887DiA_7lO/stories/hap.png',
-    'i-never-even-asked-for-light': 'https://file.garden/aNtAfG887DiA_7lO/stories/ineafl.png',
-    'is-this-pain-our-pleasure': 'https://file.garden/aNtAfG887DiA_7lO/stories/itpop.png',
-    'known-unknowns': 'https://file.garden/aNtAfG887DiA_7lO/stories/ku.png',
-    'mothers-pride': 'https://file.garden/aNtAfG887DiA_7lO/stories/mp.png',
-    'segunda-opcao': 'https://i.imgur.com/haiYZGH.png',
-    'silence-of-the-squirrels': 'https://file.garden/aNtAfG887DiA_7lO/stories/sots.png',
-    'spinning-the-wheel': 'https://file.garden/aNtAfG887DiA_7lO/stories/stw.png',
-    'ten-to-twenty': 'https://file.garden/aNtAfG887DiA_7lO/stories/t3.png',
-    'the-road-to-mandalay': 'https://file.garden/aNtAfG887DiA_7lO/stories/trtm.png',
-    'what-is-hard-to-brie-lieve': 'https://file.garden/aNtAfG887DiA_7lO/stories/wihtb.png',
-    'wish-fulfillment': 'https://file.garden/aNtAfG887DiA_7lO/stories/wf.png',
-    'yesterday-when-i-was-mad': 'https://file.garden/aNtAfG887DiA_7lO/stories/ywiwm.png'
+  const coverImages = new Map([
+    ['as', 'https://file.garden/aNtAfG887DiA_7lO/stories/as.png'],
+    ['as-it-is-when-it-was', 'https://file.garden/aNtAfG887DiA_7lO/stories/aiiwiw.png'],
+    ['brandemburgo', 'https://file.garden/aNtAfG887DiA_7lO/brandemburgo.png'],
+    ['cidada-do-terceiro-milenio', 'https://file.garden/aNtAfG887DiA_7lO/cidad%C3%A3%20do%20terceiro%20mil%C3%AAnio.png'],
+    ['entao-voce-acredita-em-milagres', 'https://i.imgur.com/tozI9ow.png'],
+    ['guanabara-s-a', 'https://i.imgur.com/4h551pT.jpeg'],
+    ['half-a-person', 'https://file.garden/aNtAfG887DiA_7lO/stories/hap.png'],
+    ['i-never-even-asked-for-light', 'https://file.garden/aNtAfG887DiA_7lO/stories/ineafl.png'],
+    ['in-the-name-of-the-father', 'https://file.garden/aNtAfG887DiA_7lO/stories/itnotf.png'],
+    ['is-this-pain-our-pleasure', 'https://file.garden/aNtAfG887DiA_7lO/stories/itpop.png'],
+    ['known-unknowns', 'https://file.garden/aNtAfG887DiA_7lO/stories/ku.png'],
+    ['mothers-pride', 'https://file.garden/aNtAfG887DiA_7lO/stories/mp.png'],
+    ['segunda-opcao', 'https://i.imgur.com/haiYZGH.png'],
+    ['silence-of-the-squirrels', 'https://file.garden/aNtAfG887DiA_7lO/stories/sots.png'],
+    ['spinning-the-wheel', 'https://file.garden/aNtAfG887DiA_7lO/stories/stw.png'],
+    ['ten-to-twenty', 'https://file.garden/aNtAfG887DiA_7lO/stories/t3.png'],
+    ['the-road-to-mandalay', 'https://file.garden/aNtAfG887DiA_7lO/stories/trtm.png'],
+    ['what-is-hard-to-brie-lieve', 'https://file.garden/aNtAfG887DiA_7lO/stories/wihtb.png'],
+    ['wish-fulfillment', 'https://file.garden/aNtAfG887DiA_7lO/stories/wf.png'],
+    ['yesterday-when-i-was-mad', 'https://file.garden/aNtAfG887DiA_7lO/stories/ywiwm.png']
+  ]);
+
+  const activeWork = {
+    ...rawWork,
+    cover: rawWork.cover || coverImages.get(rawWork.slug)
   };
-  activeWork.cover = activeWork.cover || coverImages[activeWork.slug];
 
   document.title = `${activeWork.title} | The Teahouse Reader`;
   title.textContent = activeWork.title;
@@ -111,12 +188,12 @@
   const tocItems = activeWork.chapters.map((chapter, index) => {
     const li = document.createElement('li');
     if (index > 0) li.className = 'sub';
-    
+
     const a = document.createElement('a');
     a.href = '#';
     a.setAttribute('data-chapter-index', index);
     a.textContent = chapter.title || `Chapter ${index + 1}`;
-    
+
     li.appendChild(a);
     return li;
   });
@@ -165,17 +242,17 @@
   nextButton.addEventListener('click', () => loadChapter(currentChapterIndex + 1));
 
   window.addEventListener('popstate', (event) => {
-    const stateIndex = event.state && typeof event.state.chapterIndex === 'number' 
-      ? event.state.chapterIndex 
+    const stateIndex = event.state && typeof event.state.chapterIndex === 'number'
+      ? event.state.chapterIndex
       : null;
-      
+
     if (stateIndex !== null) {
       loadChapter(stateIndex, false);
     } else {
       const freshParams = new URLSearchParams(window.location.search);
       const reqChapter = parseInt(freshParams.get('chapter'), 10);
-      const targetIdx = (reqChapter > 0 && reqChapter <= activeWork.chapters.length) 
-        ? reqChapter - 1 
+      const targetIdx = (reqChapter > 0 && reqChapter <= activeWork.chapters.length)
+        ? reqChapter - 1
         : 0;
       loadChapter(targetIdx, false);
     }
@@ -184,9 +261,9 @@
   document.addEventListener('keydown', event => {
     const activeEl = document.activeElement;
     if (activeEl && (
-      activeEl.tagName === 'INPUT' || 
-      activeEl.tagName === 'TEXTAREA' || 
-      activeEl.tagName === 'SELECT' || 
+      activeEl.tagName === 'INPUT' ||
+      activeEl.tagName === 'TEXTAREA' ||
+      activeEl.tagName === 'SELECT' ||
       activeEl.isContentEditable
     )) {
       return;
@@ -199,10 +276,10 @@
   });
 
   const requestedChapter = parseInt(params.get('chapter'), 10);
-  const startChapter = (requestedChapter > 0 && requestedChapter <= activeWork.chapters.length) 
-    ? requestedChapter - 1 
+  const startChapter = (requestedChapter > 0 && requestedChapter <= activeWork.chapters.length)
+    ? requestedChapter - 1
     : 0;
-    
+
   loadChapter(startChapter);
 
   function normalizeSlug(value) {
@@ -225,8 +302,8 @@
 
   function renderMetaBlock(label, value) {
     if (!value) return '';
-    const safeValue = Array.isArray(value) 
-      ? value.map(escapeHTML).join(', ') 
+    const safeValue = Array.isArray(value)
+      ? value.map(escapeHTML).join(', ')
       : escapeHTML(value);
     return `
       <div class="reader-meta-block">
@@ -436,7 +513,7 @@
     nextButton.disabled = currentChapterIndex >= chapterCount - 1;
     chapterSelect.value = String(currentChapterIndex);
     chapterStatus.textContent = `Chapter ${currentChapterIndex + 1} of ${chapterCount}`;
-    
+
     const newUrl = new URL(window.location);
     newUrl.searchParams.set('work', activeWork.slug);
     newUrl.searchParams.set('chapter', currentChapterIndex + 1);
@@ -462,22 +539,22 @@
     isLoading = true;
 
     currentChapterIndex = index;
-    
+
     const shouldPush = updateHistory && !isInitialLoad;
     updateControls(shouldPush);
     isInitialLoad = false;
-    
+
     const chapter = activeWork.chapters[index];
     if (!chapterCache.has(chapter.src)) {
-       content.innerHTML = '<p class="reader-status">Loading chapter...</p>';
+      content.innerHTML = '<p class="reader-status">Loading chapter...</p>';
     }
 
     try {
       const html = await fetchChapter(chapter.src, abortController.signal);
-      
+
       requestAnimationFrame(() => {
         content.innerHTML = html;
-        
+
         const topControls = document.querySelector('section.reader-controls');
         if (topControls) {
           topControls.scrollIntoView({ behavior: 'instant', block: 'start' });
@@ -489,11 +566,11 @@
       if (index + 1 < chapterCount) {
         preloadChapter(activeWork.chapters[index + 1].src);
       }
-      
+
     } catch (error) {
       if (error.name === 'AbortError') {
-         console.log('Chapter load aborted.');
-         return;
+        console.log('Chapter load aborted.');
+        return;
       }
       console.error('Failed to load chapter:', error);
       content.innerHTML = `
@@ -523,9 +600,9 @@
       fetch(src)
         .then(res => res.ok ? res.text() : null)
         .then(html => {
-            if (html) chapterCache.set(src, html);
+          if (html) chapterCache.set(src, html);
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }
 })();

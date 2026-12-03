@@ -10,7 +10,7 @@ window.TEAHOUSE_WORKS = {
     "language": "Português brasileiro",
     "published": "2023-12-21",
     "words": "2,177",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/52422232",
     "summary": "Fazendo três meses desde que Mike entrou em coma, Pac mergulha nos delírios de sua mente — e recebe uma curiosa visita no processo. Um curta de um amigo oculto.",
     "notes": "<p>Fiz isso aqui pra um amigo secreto e, por demanda popular (umas duas pessoas), prometi que iria lançar pra geral. Não é o que eu costumo escrever... mas ficou bom, até. Espero que gostem!</p>",
     "categories": [
@@ -63,7 +63,7 @@ window.TEAHOUSE_WORKS = {
     "language": "English",
     "published": "2024-11-15",
     "words": "22,241",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/60573478",
     "summary": "Two Mortys find themselves in the Citadel. One of them is not who the other expects them to be.",
     "notes": "<p>I've had part of this story done for a while (that is, late 2023), but I never got around to working on it again. I guess it's time?</p>",
     "categories": [
@@ -147,7 +147,7 @@ window.TEAHOUSE_WORKS = {
     "language": "English",
     "published": "2025-05-02",
     "words": "10,037",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/65213893",
     "summary": "At a late-night club meeting, a game of dominoes between Bill and Jerry goes horribly wrong. Now with a bonus chapter!",
     "notes": "<p>I'm not entirely sure why I made this. But I guess this will do!</p>",
     "categories": [
@@ -198,7 +198,7 @@ window.TEAHOUSE_WORKS = {
     "language": "Português brasileiro",
     "published": "2024-10-22",
     "words": "11,822",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/59972761",
     "summary": "Otto (um terço da banda \"Caracovas\") se vê em um grupo secreto de adolescentes e jovens adultos onde muita coisa dá errado — e muita gente morre antes da hora. (Agora com final atualizado!)",
     "notes": "<p>Essa história foi escrita entre julho e outubro de 2024 sob o nome \"O Clube de Brandemburgo\", sendo mudada para apenas \"Brandemburgo\" porque era muito mais simples. Não tem muito o que dizer — é uma história experimental. Espero que gostem!</p><p>Atualização @ 13/12/2024: talvez lançar uma história com alguns erros e um final não muito bom não era a melhor das ideias. As correções vieram! (o final está um pouco melhor agora, eu acho.)</p><p>Atualização @ 11/02/2025: pois é. Ainda estava faltando algo — mas agora ficou melhor.</p>",
     "categories": [
@@ -251,7 +251,7 @@ window.TEAHOUSE_WORKS = {
     "language": "Português brasileiro",
     "published": "2024-06-14",
     "words": "18,797",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/56645149",
     "summary": "Uma mulher que, a pedido de seu amigo, decide fazer, em oito dias, a pior peça de todos os tempos.",
     "notes": "<p>A ideia para essa história surgiu entre o final de 2021 e o começo de 2022, quando eu ainda estava escrevendo <a href=\"https://archiveofourown.org/works/54994537\" rel=\"nofollow\">Guanabara S/A (O Cabresto)</a>, mas eu não cheguei a trabalhar nela até terminar a história já mencionada. Foi estranho, mas foi uma experiência legal! Eu trabalhei nisso com o nome provisório \"O Aguaceiro\". Espero que gostem.</p>",
     "categories": [
@@ -334,7 +334,7 @@ window.TEAHOUSE_WORKS = {
     "language": "Português brasileiro",
     "published": "2023-05-03",
     "words": "26,391",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/46912741",
     "summary": "Um dia antes do juízo final, Pac tem um raro (e talvez único) momento de descontração com Cell.",
     "notes": "<p>Não tenho a mínima ideia porque decidi colocar isso aqui - mas era isso, ou virar um frontal e acordar em 2024. Segui pelo caminho mais fácil. O primeiro capítulo se passa na madrugada entre o Capítulo 13 (A ILHA!) e o Capítulo 14 (TRAIÇÃO?!). Isso aqui era para ser só um capítulo, mas olha no que deu...</p>\n<p>Se você não viu Fuga Impossível antes, não tem problema: a história deve mostrar o suficiente para você entender o capítulo. Se não, tem sempre a <a href=\"https://tazercraft.fandom.com/wiki/Fuga_Impossível\" rel=\"nofollow\">wiki</a> para te ajudar.</p>",
     "categories": [
@@ -433,7 +433,7 @@ window.TEAHOUSE_WORKS = {
     "language": "Português brasileiro",
     "published": "2024-04-06",
     "words": "39,775",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/54994537",
     "summary": "Dois irmãos e uma amiga acabam adentrando a campanha política de um amigo de infância e quando ele ganha, tem que lidar com as consequências desse envolvimento. Vale tudo pelo dinheiro? Pela amizade? Ou o que vale mesmo é o mistério? Alguma coisa aqui faz sentido? Só se sabe que o que acontece no Rio, fica no Rio.",
     "notes": "<p>Em outubro de 2020, eu comecei a trabalhar nessa história — na época com o título prévio de <i>O Cabresto</i>. De lá pra cá foram quase quatro anos fazendo a história, entre muitas pausas, até abril de 2024. Deveria ter demorado menos, mas fazer o quê... fica aqui meu presente, até eu lançar tudo.</p><p>Tem coisa aqui que envelheceu bem. Tem coisa aqui que envelheceu mal. Eu não sei o quê, vou ter que descobrir.</p>",
     "categories": [
@@ -568,7 +568,7 @@ window.TEAHOUSE_WORKS = {
     "language": "English",
     "published": "2026-06-12",
     "words": "7,520",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/86607316",
     "summary": "A lethargic Will is hiding the slow-burning torture of living in the same house as Mike. In the midst of a collapsing town, he and Dustin somehow find a moment to share a sandwich, and have a vaguely important conversation.",
     "notes": "<p>Well, here's a funny story. I actually had this more or less written since mid to late December. It was a good idea, but I couldn't get what I wanted in time (before New Years) and left it sitting on my desk for a long while. By the time I got back to it, a lot had changed, but I took some time to touch this up and finish what I wanted.</p>\n<p>Hoping this is still somewhat accurate. Enjoy!</p>",
     "categories": [
@@ -610,7 +610,7 @@ window.TEAHOUSE_WORKS = {
   "i-never-even-asked-for-light": {
     "slug": "i-never-even-asked-for-light",
     "title": "I Never Even Asked for Light",
-    "author": "",
+    "author": "opapeldetrouxa",
     "fandom": "South Park",
     "category": "Gen | M/M",
     "rating": "Teen And Up Audiences",
@@ -618,7 +618,7 @@ window.TEAHOUSE_WORKS = {
     "language": "English",
     "published": "2025-05-29",
     "words": "27,090",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/66013402",
     "summary": "Cartman's latest genius plan takes him and Butters to Scotland in search of the Loch Ness Monster. This new adventure of theirs ends very, very, very badly, however, when they find out what everyone else in South Park was doing while they were gone.",
     "notes": "<p>I still can't believe I wrote this, but it was quite fun to do! I've always liked stories with Cartman and Butters, but usually you don't see the two of them working together, or at least not as much as with other pairings. This is an attempt at that.</p>",
     "categories": [
@@ -704,6 +704,49 @@ window.TEAHOUSE_WORKS = {
       }
     ]
   },
+  "in-the-name-of-the-father": {
+    "slug": "in-the-name-of-the-father",
+    "title": "In the Name of the Father",
+    "author": "opapeldetrouxa",
+    "fandom": "The Dirties (2013)",
+    "category": "Gen | M/M",
+    "rating": "Teen And Up Audiences",
+    "warnings": "No Archive Warnings Apply",
+    "language": "English",
+    "published": "2026-11-23",
+    "words": "10,611",
+    "sourceUrl": "https://archiveofourown.org/works/96513886",
+    "summary": "After a few days of avoiding each other, Owen decides it's time to talk. Something has to change about that. But it doesn't go particularly well.",
+    "notes": "<p>This story was supposed to be posted a few weeks ago, when this site went down. After this period of time passed, I went to post this again, when this site went down again. I waited another day and this time, it was my power that went out, and since then I have been blessed with many heat waves and thunderstorms.</p><p>This must've been a sign that this story should've never seen the light of day, but what else can I do? If you find an error or inaccuracy, this may be part of it lol</p>",
+    "categories": [
+      "Gen",
+      "M/M"
+    ],
+    "relationships": [
+      "Matt Johnson/Owen Williams (The Dirties)"
+    ],
+    "characters": [
+      "Matt Johnson (The Dirties)",
+      "Owen Williams (The Dirties)"
+    ],
+    "tags": [
+      "Angst and Feels",
+      "Codependency",
+      "What Have I Done",
+      "Character Study",
+      "A little bit of rain",
+      "Owen needs a hug",
+      "a comical amount of cultural references",
+      "I Wrote This While Listening to Tricky",
+      "Canon compliant-ish"
+    ],
+    "chapters": [
+      {
+        "title": "In the Name of the Father",
+        "src": "./works/in-the-name-of-the-father/chapter-1.html"
+      }
+    ]
+  },
   "is-this-pain-our-pleasure": {
     "slug": "is-this-pain-our-pleasure",
     "title": "Is This Pain Our Pleasure",
@@ -715,7 +758,7 @@ window.TEAHOUSE_WORKS = {
     "language": "English",
     "published": "2026-05-30",
     "words": "3,881",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/85776851",
     "summary": "It's raining in Paris. Meanwhile, in a drafty top-floor room, Charles and Valentin share a tin of sardines, a box of matches, and one mattress that is, naturally, too small for the both of them.",
     "notes": "<p>So I guess *this* happened. Huh. Well, uh. This is a quiet place. Either way, hopefully this time I got the formatting correct. To anyone who managed to find this: enjoy!</p>",
     "categories": [
@@ -762,7 +805,7 @@ window.TEAHOUSE_WORKS = {
     "language": "English",
     "published": "2024-06-18",
     "words": "53,067",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/56731390",
     "summary": "Pete thinks Gary is up to something, though he’s not sure what — and when he finally learns the truth, he wishes he hadn’t.",
     "notes": "<p>Whoa, story time. I had this saved for a while and wanted to finish the remaining chapters before posting it, but since I'm here... might as well give it a shot.</p>",
     "categories": [
@@ -885,7 +928,7 @@ window.TEAHOUSE_WORKS = {
     "language": "English",
     "published": "2026-04-08",
     "words": "6,705",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/82702486",
     "summary": "It's raining over Ooo, it seems, and Finn can't sleep. He's not sure he wants to.",
     "notes": "<p>I wrote this around a year ago, shortly after I finished rewatching AT. I liked this story, but I didn't really think it was good enough for a release, and so it just stayed on the backburned. I got the opportunity to look at it again recently, and realize that <i>maybe</i> it was good enough for a release after all, and I touched it up a little bit.</p>\n<p>Apologies for any errors in advance. I hope you enjoy this!</p>",
     "categories": [
@@ -931,7 +974,7 @@ window.TEAHOUSE_WORKS = {
     "language": "Português brasileiro",
     "published": "2025-04-10",
     "words": "12,772",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/64588966",
     "summary": "Darcy, uma mulher vaidosa, aproveita um passeio a trabalho nos <i>States</i>. Enquanto isso, seu amigo Ian trabalha em um posto de gasolina comandado pela mesma, onde nada acontece.",
     "notes": "<p>Que história doida. Ela foi escrita com o título provisório de O Mal Encarnado, e se procurar bem talvez você consiga encontrar ele. Nem tenho muita coisa pra falar aqui. Se divirtam!</p>",
     "categories": [
@@ -999,7 +1042,7 @@ window.TEAHOUSE_WORKS = {
     "language": "English",
     "published": "2024-05-29",
     "words": "3,130",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/56266090",
     "summary": "After a PR disaster with Elon Musk at a business summit, Linda Yaccarino thinks about life. Includes an unprecedented squirrel invasion, an AI chatbot with the mind of a grumpy 15-year-old, and the Zuck™.",
     "notes": "<p>Another one directly from my archives (the vault!), found under the title \"The Long, Long Winter Night\" c. December 2023. I now wish I never opened it. What is going on here? I still need to find my wallet.</p>",
     "categories": [
@@ -1053,7 +1096,7 @@ window.TEAHOUSE_WORKS = {
     "language": "English",
     "published": "2024-10-26",
     "words": "3,878",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/60076522",
     "summary": "After an unbelievably boring movie session, Cal and Andre make tomato soup.",
     "notes": "<p>I'm not sure how I got here. This story is technically a leftover of an experiment for another, unrelated story which I had to delay for a variety of reasons. How we got here is beyond me, but I guess this is complete enough to warrant its own release? Hardly special, but hey, it has a good title.</p>",
     "categories": [
@@ -1098,7 +1141,7 @@ window.TEAHOUSE_WORKS = {
     "language": "English",
     "published": "2026-07-22",
     "words": "63,050",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/89007706",
     "summary": "Summer was supposed to be easy. Thinking he'd finally get to spend time with his friends, Pete instead finds himself increasingly on the outside looking in. He never expected loneliness to arrive in such crowded company.",
     "notes": "<p>Half a millennia ago, I brought up <a href=\"https://archiveofourown.org/comments/918283879\" rel=\"nofollow\">a couple</a> <a href=\"https://archiveofourown.org/comments/826048336\" rel=\"nofollow\">of times</a> (probably more times than necessary) the idea of making a summer sequel to <a href=\"https://archiveofourown.org/works/56731390\" rel=\"nofollow\">Known Unknowns</a>, which you may or may not have heard of. (you don't need to have read it to read this)</p>\n<p>Although I had a rough idea of what to do (there were a couple of discarded plotlines and a few characters here and there I wanted to explore a bit further...), I only got around to it recently, and so there may be some changes from the original here. Hopefully we can get a good thing out of it...</p>",
     "categories": [
@@ -1179,7 +1222,7 @@ window.TEAHOUSE_WORKS = {
   "the-road-to-mandalay": {
     "slug": "the-road-to-mandalay",
     "title": "The Road to Mandalay",
-    "author": "",
+    "author": "opapeldetrouxa",
     "fandom": "Life is Strange (Video Games 2015 2017 2024)",
     "category": "F/M | Gen | M/M",
     "rating": "Teen And Up Audiences",
@@ -1187,7 +1230,7 @@ window.TEAHOUSE_WORKS = {
     "language": "English",
     "published": "2025-08-20",
     "words": "43,723",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/69514971",
     "summary": "It is not a fair world. If it was, Warren wouldn't be having pseudo-therapy sessions with a friend and marinating in bed otherwise. In the midst of it all, he somehow makes an unlikely friend.",
     "notes": "<p>What have I done. Turns out I had this saved for a year now but didn't have any ideas for it... until now. That may not be a good thing.</p>",
     "categories": [
@@ -1294,7 +1337,7 @@ window.TEAHOUSE_WORKS = {
     "language": "English",
     "published": "2024-05-05",
     "words": "5,167",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/55685260",
     "summary": "A guy named Ben pays a visit to the apartment of his lifelong friends, Grace and Trip.<br />(or: an adaption of one of many Façade screenplays I found in my archives)",
     "notes": "<p>I don't know what's going on here. I found this one day in my archives and thought it was worth posting. Most of the quotes were left intact, although some were merged or lightly edited to make the story's flow better. Also: bad title with bad pun. I still don't know what's going on here.</p><p>Update (@ 2024/10/26): writing this story in Notepad out of all things was certainly one of the decisions in the history of decisions. Cleaned this up a little bit — should hopefully be easier on the eyes!</p>",
     "categories": [
@@ -1337,42 +1380,45 @@ window.TEAHOUSE_WORKS = {
   "wish-fulfillment": {
     "slug": "wish-fulfillment",
     "title": "Wish Fulfillment",
-    "author": "",
+    "author": "opapeldetrouxa",
     "fandom": "The Simpsons",
-    "category": "Gen",
+    "category": "Gen | M/M",
     "rating": "Teen And Up Audiences",
     "warnings": "No Archive Warnings Apply",
     "language": "English",
-    "published": "2026-11-01",
-    "words": "4,067",
-    "sourceUrl": "",
-    "summary": "At Kamp Krusty, Dolph and Jimbo hole up in Mr. Black's executive cabin with fine wine, steaks, and truffles while the rest of the campers suffer. But during a late-night visit down to the lake dock with Kearney, the harsh reality of their home lives in Springfield manages to creep back in.",
-    "notes": "<p>A little look into the counselors at Kamp Krusty. Enjoy!</p>",
+    "published": "2026-07-07",
+    "words": "4,171",
+    "sourceUrl": "https://archiveofourown.org/works/88078491",
+    "summary": "Jimbo, Dolph, and Kearney enjoy a rare night of luxury on Mr. Black's dime. Nobody says it out loud, but none of them is in any hurry for the night to end. It's the closest any of them have ever come to feeling at home.",
+    "notes": "<p>Not that this is very important, but fun fact: this actually turned out quite different from what I had in mind. My initial idea was something loosely inspired by the Brazilian story <a href=\"https://www.spiritfanfiction.com/historia/nao-mais-simpsons-14312693\" rel=\"nofollow\">Não Mais Simpsons</a> (No More Simpsons). You might not have heard of it, but it is apparently the longest Simpsons fan fiction in terms of chapters (with a whopping 221), and I <a href=\"https://opapeldetrouxa.neocities.org/analysis/simpsons\" rel=\"nofollow\">may or may have not</a> have written an essay on it.</p>\n<p>There is a scene there that isn't too far from this one, although it happened in an abandoned house, with far less food, and with the addition of Sherri, Terri, Nelson, and (guess who?) Bart, all of this in a post-nuclear meltdown Springfield. Crazy stuff, really. My initial idea was something similar, but eventually I settled on this one. Hopefully it's good enough!</p>",
     "categories": [
-      "Gen"
+      "Gen",
+      "M/M"
     ],
     "relationships": [
-      "Dolph Starbeam & Jimbo Jones & Kearney Zzyzwicz"
+      "Jimbo Jones & Dolph Starbeam",
+      "Jimbo Jones & Kearney Zzyzwicz",
+      "Dolph Starbeam & Kearney Zzyzwicz"
     ],
     "characters": [
-      "Dolph Starbeam | Dolph Shapiro",
+      "Dolph Starbeam",
       "Jimbo Jones",
       "Kearney Zzyzwicz",
-      "Mr. Black (The Simpsons)",
+      "Mr. Black (mentioned)",
+      "Clancy Wiggum (mentioned)",
       "Bart Simpson (mentioned)"
     ],
     "tags": [
-      "Kamp Krusty",
-      "Angst and Feels",
-      "Light Angst",
-      "Humor",
-      "Attempt at Humor",
-      "Dolph Needs a Hug",
-      "a bit of underage drinking",
-      "Bad Parenting",
+      "Episode: s04e01 Kamp Krusty",
+      "Hurt/Comfort",
+      "Character Study",
+      "Bittersweet",
+      "they share one brain cell",
+      "cooking!",
+      "Everyone Needs a Hug",
+      "The Noughties",
       "Canon Compliant",
-      "Late Night Conversations",
-      "What Was I Thinking?"
+      "quite a bit of underage drinking"
     ],
     "chapters": [
       {
@@ -1392,7 +1438,7 @@ window.TEAHOUSE_WORKS = {
     "language": "English",
     "published": "2025-02-23",
     "words": "6,801",
-    "sourceUrl": "",
+    "sourceUrl": "https://archiveofourown.org/works/63337387",
     "summary": "After a long night, Fidget goes to his friend's apartment to search for his friend Jennie.",
     "notes": "<p>I'm not sure why I made this, but I guess I just did? Despite everything, I think it turned out well enough. I think.</p><p>(Fidget, for whose unaware, is Harmony Korine's character in the film. <a href=\"https://i.pinimg.com/736x/50/a6/94/50a694d7faf6a62f73ece3fc1014e5c9.jpg\" rel=\"nofollow\">Look how funny he is here</a>.)</p>",
     "categories": [

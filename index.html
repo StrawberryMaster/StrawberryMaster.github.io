@@ -7,6 +7,7 @@
     <meta name="description" content="The full works of StrawberryMaster, including analyses, fiction, recommendations and other stuff you would find in a local whoop-de-do. There’s some fun stuff in here, we think.">
     <meta name="author" content="StrawberryMaster">
     <meta name="theme-color" content="#590505">
+    <meta name="google-site-verification" content="UYdb2n4c7xJc4p3Ft1jkzzNAG4Usi4rKHKWEz0punHI" />
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://opapeldetrouxa.neocities.org/">
@@ -55,26 +56,27 @@
     <link href="/style.css" rel="stylesheet" type="text/css" media="all">
     <link rel="icon" type="image/x-icon" href="./files/wizardry.ico">
     <link rel="canonical" href="https://opapeldetrouxa.neocities.org/">
-    <script src="scripts/quotes.js" defer></script>
+    <script src="scripts/quotes.js" fetchpriority="low" defer></script>
     <script src="scripts/albums.js" defer></script>
     <script src="scripts/carousel.js" defer></script>
+    <script src="scripts/tooltips.js" defer></script>
   </head>
   <body class="main-page">
   <header id="header-area">
-  <header id="header-image"></header>
+  <div id="header-image"></div>
   <nav id="navbar">
     <ul>
       <li><a href="./" aria-current="page"><u>Home</u></a></li>
       <li><a href="./teahouse">Teahouse</a></li>
       <li><a href="./collections">Collections</a></li>
-      <li><a href="./analysis">Analysis</a></li>
+      <li><a href="./analysis">Workbench</a></li>
    </ul>
   </nav>
   </header>
 
   <main id="main-container">
-    <div class="story-card" style="margin: .5rem 0; padding: 1rem"><b>NEW:</b> a bunch of essays and analyses on 1990s content, seen <a href="https://opapeldetrouxa.neocities.org/analysis/song-of-the-crib" target="_blank">here</a> and <a href="https://opapeldetrouxa.neocities.org/analysis/korine" target="_blank">here</a>!<br><br> <b>If you are looking for my latest work:</b> it’s probably <a href="https://opapeldetrouxa.neocities.org/teahouse/read?work=ten-to-twenty" target="_blank">this one</a>? <br><br> <b>But if you are looking for the Simpsons story essay:</b> <a href="/analysis/simpsons">you can find it here.</a> </div>
-    <img id="main-container-picture" src="/files/dipper.jpg" alt="Dipper from Gravity Falls getting whacked in the head by a golf club" style="cursor: pointer; opacity: 1; transition: opacity 0.3s ease-in-out;" title="Double-click for a new picture!">
+    <div class="story-card" style="margin: .5rem 0; padding: 1rem"><b>NEW:</b> <a href="https://opapeldetrouxa.neocities.org/analysis/song-of-the-crib" target="_blank">a bunch of essays</a> <a href="https://opapeldetrouxa.neocities.org/analysis/korine" target="_blank">and analyses on</a> <a href="https://opapeldetrouxa.neocities.org/analysis/sorrenti" target="_blank">1990s content</a>, all in the aforementioned links!<br><br> <b>If you are looking for my latest work:</b> it’s probably this one, <a href="https://archiveofourown.org/works/96513886" target="_blank">In the Name of the Father</a>. <br><br> <b>But if you are looking for the Simpsons story essay:</b> <a href="/analysis/simpsons">you can find it here.</a> </div>
+    <img fetchpriority="high" height="240" width="185" id="main-container-picture" src="/files/dipper.jpg" alt="Dipper from Gravity Falls getting whacked in the head by a golf club" style="cursor: pointer; opacity: 1; transition: opacity 0.3s ease-in-out;" title="Double-click for a new picture!">
     <h1>Howdy!</h1>
       <p id="daily-message" style="font-size: 0.9rem; margin-top: -1rem; margin-bottom: 1.5rem; opacity: 0.8; font-style: italic;">
         It’s a lovely day and I’m here.
@@ -124,39 +126,96 @@
           }
         })();
         </script>
-    <p><b>Psst again:</b> this is a mirror of my original site, which you can access <a
-        href="https://opapeldetrouxa.neocities.org/" target="_blank">here</a>. This version may be outdated.</p>
+        <p><b>Psst again:</b> this is a mirror of my original site, which you can access <a
+            href="https://opapeldetrouxa.neocities.org/" target="_blank">here</a>. This version may be outdated.</p>
 
-    <p>I’m still figuring out what to place here, but it’s good to see you made it! I’m 22 and Brazilian, and I’m a bit of a cooking connoisseur. Besides that, I enjoy art,
-      <span class="mytooltip">music in general
-      <span class="mytooltiptext">
-      <img src="/files/radiohead.jpg" alt="The five members of Radiohead. Four of them are in the background; in the lower right corner you have a man holding a sign that reads ‘if we smile, can we go?’.">Unfortunately including Radiohead.
-      </span>
+      <p>I’m still figuring out what to place here, but it’s good to see you made it! I’m 23 and Brazilian, and I’m a bit of a cooking connoisseur. Besides that, I enjoy art,
+      <button
+        type="button"
+        class="tip-trigger"
+        interestfor="tip-radiohead"
+        popovertarget="tip-radiohead"
+        popovertargetaction="show"
+        aria-expanded="false">music in general</button><!--
+      --><span id="tip-radiohead" class="tip-card" popover="hint" role="tooltip">
+        <span class="tip-body">
+          <img
+            src="/files/radiohead.jpg"
+            alt="The five members of Radiohead. Four of them are in the background; in the foreground is Thom Yorke."
+            width="240"
+            height="160"
+            loading="lazy"
+            decoding="async">
+          <span>Unfortunately including Radiohead.</span>
+        </span>
       </span>,
-       and good ol’ videogames (erm, both new and old). The name is <b>Felipe</b>, by the way, although I’ve also been called Papel (as in, <a href="https://www.britannica.com/technology/paper" target="_blank">paper</a>), Pipe (not as in an actual pipe, but as a more intimate way of saying my name), SM (as in <b>s</b>trawberry <b>m</b>aster), among many other nicknames I don’t remember. I like art in most forms, whether that means music, games, books, films, or whatever strange thing happens to catch my attention that week.</p>
+      and good ol' videogames (erm, both new and old). The name is <b>Felipe</b>, by the way, although I’ve also been called Papel (as in, <a href="https://www.britannica.com/technology/paper" target="_blank">paper</a>), Pipe (not as in an actual pipe, but as a more intimate way of saying my name), SM (as in <b>s</b>trawberry <b>m</b>aster), among many other nicknames I don’t remember. I like art in most forms, whether that means music, games, books, films, or whatever strange thing happens to catch my attention that week.</p>
 
     <p>I studied Computer Science, which is nothing particularly unusual, but becomes more interesting when I tell you that I actually intended to <a href="https://tvtropes.org/pmwiki/pmwiki.php/Main/DidntSeeThatComing" target="_blank">major in journalism</a>. The result of this was discovering my love for the beautiful language known as <a href="https://www.britannica.com/technology/JavaScript" target="_blank">JavaScript</a>, as well as my hatred for its half-brother, <a href="https://www.britannica.com/technology/Java-computer-programming-language" target="_blank">Java</a> (not the island). That being said, there’s quite a bit of fun you can do with programming!</p>
 
-    <p>I’m more of a storyteller than a writer, to be honest; “writer” makes it sound as though I have some grand literary process, which I may have, but most of the time I’m just following a vaguely interesting idea and seeing where it takes me. (Sometimes it works!) More than anything, though, I’m interested in people. <span class="mytooltip">Human nature
-      <span class="mytooltiptext">
-      <img src="https://i.redd.it/oc9y8pk3lf311.png" alt="Michael Jackson's Human Nature">Not only this one.
-      </span>
+    <p>I’m more of a storyteller than a writer, to be honest; “writer” makes it sound as though I have some grand literary process, which I may have, but most of the time I’m just following a vaguely interesting idea and seeing where it takes me. (Sometimes it works!) More than anything, though, I’m interested in people.
+    <button
+        type="button"
+        class="tip-trigger"
+        interestfor="tip-michael"
+        popovertarget="tip-michael"
+        popovertargetaction="show"
+        aria-expanded="false">Human nature</button><!--
+      --><span id="tip-michael" class="tip-card" popover="hint" role="tooltip">
+        <span class="tip-body">
+          <img
+            src="https://i.redd.it/oc9y8pk3lf311.png"
+            alt="Michael Jackson's Human Nature"
+            width="240"
+            height="160"
+            loading="lazy"
+            decoding="async">
+          <span>Not only this one.</span>
+        </span>
       </span> is probably the closest thing I have to a recurring subject: the ways people talk to each other, misunderstand each other, form friendships, develop obsessions, make terrible decisions, rationalize those decisions afterward, and occasionally manage to do something genuinely wonderful. A lot of what I make, particularly my more humorous work, comes from playing around with those little contradictions. (This is also a side effect of being <em>way</em> into <a href="https://www.youtube.com/watch?v=tyYpvA7Zk9M" target="_blank">comedy plays</a> when I was young.)</p>
 
     <p>A side effect of this has resulted in me working in a variety of communities with an array of themes, from <a href="https://en.wiktionary.org/wiki/weather" target="_blank">weather</a> to <a href="https://en.wiktionary.org/wiki/gaming" target="_blank">gaming</a> to <a href="https://en.wiktionary.org/wiki/politics" target="_blank">politics</a> to many other things in between. Due to the lack of a random item generator on this page, I can tell you that one of my favorite bands is
-    <span class="mytooltip">Television
-      <span class="mytooltiptext">
-      <img src="/files/television.webp" alt="The four members of Television. They’re all staring at the camera.">Especially the work of Lloyd (second, from left to right) and Verlaine (third in photo).
-      </span>
+    <button
+        type="button"
+        class="tip-trigger"
+        interestfor="tip-television"
+        popovertarget="tip-television"
+        popovertargetaction="show"
+        aria-expanded="false">Television</button><!--
+      --><span id="tip-television" class="tip-card" popover="hint" role="tooltip">
+        <span class="tip-body">
+          <img
+            src="/files/television.webp"
+            alt="The four members of Television. They’re all staring at the camera."
+            width="240"
+            height="160"
+            loading="lazy"
+            decoding="async">
+          <span>Especially the work of Lloyd (second, from left to right) and Verlaine (third in photo).</span>
+        </span>
       </span>, and one band which I personally recommend is the Mexican city pop duo
-    <span class="mytooltip">Juanpalitoschinos
-      <span class="mytooltiptext">
-      <img src="/files/juanpalitoschinos.webp" alt="The two members of Juanpalitoschinos. They’re all staring at the camera.">God, I miss them so much.
-      </span>
+    <button
+        type="button"
+        class="tip-trigger"
+        interestfor="tip-juanpalitoschinos"
+        popovertarget="tip-juanpalitoschinos"
+        popovertargetaction="show"
+        aria-expanded="false">Juanpalitoschinos</button><!--
+      --><span id="tip-juanpalitoschinos" class="tip-card" popover="hint" role="tooltip">
+        <span class="tip-body">
+          <img
+            src="/files/juanpalitoschinos.webp"
+            alt="The two members of Juanpalitoschinos. They’re all staring at the camera."
+            width="240"
+            height="160"
+            loading="lazy"
+            decoding="async">
+          <span>God, I miss them so much.</span>
+        </span>
       </span>.
     </p>
 
-    <p><b>Psst:</b> If you click <a href="./teahouse">here</a>, you’ll be taken to the Teahouse, which is essentially a database of all my existing stories and essays. Initially it was supposed to be a sandbox, but that idea didn’t age quite well. Additionally, you can click <a href="./collections">here</a> to be taken to the Collections, which, as the title suggests, is a collection. Specifically, a collection of my serious, more spooky works: the stuff I’ve coded.</p>
+    <p><b>Psst:</b> If you click on <a href="./teahouse">Teahouse</a>, you’ll be taken to the Teahouse (duh), which is essentially a database of all my main works and essays. Initially it was supposed to be a sandbox, but that idea didn’t age quite well. Additionally, you can click on <a href="./collections">Collections</a> to be taken to the Collections, which, as the title suggests, is a collection. Specifically, a collection of my serious, more spooky works: the stuff I’ve coded. There is also the <a href="./analysis">Workbench</a>, which also includes some essays like the Teahouse does, but also has plenty of extra content including puzzles, games, and archives of other useful information.</p>
 
     <p>If you wanna get in touch, you can find me on the late <a href="https://twitter.com/opapeldetrouxa" rel="me" target="_blank">blue</a> <a href="https://twitter.com/pipehuncho" rel="me" target="_blank">bird</a> site, or have a look at the things I’ve made over on <a href="https://github.com/StrawberryMaster?tab=repositories" rel="me" target="_blank">GitHub</a>. I’m also somewhere on the <a href="https://bsky.app/profile/opapeldetrouxa.neocities.org" rel="me" target="_blank">blue butterfly</a> site and the <a href="https://www.nationstates.net/nation=felpolandia" rel="me" target="_blank">nation simulator</a> site, where I was <a href="https://www.nationstates.net/page=bestnation/leaderboard=1" target="_blank">once crowned Best Nation in the World</a>. (I wonder how that happened.) If none of those work, you can always send me a note <a href="https://neocities.org/site/opapeldetrouxa" rel="me" target="_blank">through my profile</a>. Take care, have fun, and try not to get lost on the way out!</p>
 
@@ -472,6 +531,18 @@
           {
             src: "https://i.pinimg.com/1200x/f6/86/fc/f686fcf957e9895d998f9a0d8755469d.jpg",
             alt: "Sleepy Jerry Strokes from The Eltingville Club"
+          },
+          {
+            src: "https://i.pinimg.com/originals/dc/bd/8a/dcbd8aedbe62ffbdee11cf2c71e01519.jpg",
+            alt: "Charlie Browm from the Peanuts strips"
+          },
+          {
+            src: "https://i.pinimg.com/736x/49/ce/e3/49cee3121a32f918cc6b85e4980b5771.jpg",
+            alt: "Mark Lilly from Ugly Americans"
+          },
+          {
+            src: "https://i.pinimg.com/736x/1d/f5/db/1df5dba0492be05c83796dc5f014e028.jpg",
+            alt: "Johnny Skydiver from Regular Show"
           },
           {
             src: "https://i.pinimg.com/originals/4b/25/f1/4b25f14e9563d716844ba2c434cfa968.jpg",

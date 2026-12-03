@@ -1,273 +1,521 @@
 // For the recommended reading section
-(function() {
+(function () {
     const grid = document.getElementById('reading-list-grid');
     const sortControls = document.querySelector('.sort-controls');
     if (!grid || !sortControls) return;
 
-    // inject styles for carousel & view toggle button
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // styles
     const styleHeader = document.createElement('style');
     styleHeader.textContent = `
         .view-toggle-btn {
             margin-left: auto;
             background-color: var(--accent-color) !important;
             color: var(--primary-bg) !important;
+            font-weight: 600;
         }
-        .wheel-nav-btn {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            background: rgba(0, 0, 0, 0.6);
-            color: var(--accent-color);
-            border: 1px solid var(--accent-color);
-            border-radius: 50%;
-            width: 38px;
-            height: 38px;
-            font-size: 1.2rem;
-            cursor: pointer;
-            z-index: 20;
+
+        .book-shelf-container {
+            position: relative;
+            margin: 1.5rem 0 2rem;
+            padding: 1.5rem 0.75rem 1.25rem;
+            border-radius: 12px;
+            border: 1px solid color-mix(in srgb, var(--accent-color), transparent 72%);
+            background:
+                radial-gradient(
+                    ellipse 65% 55% at 50% 40%,
+                    color-mix(in srgb, var(--accent-color), transparent 82%),
+                    transparent 75%
+                ),
+                color-mix(in srgb, var(--primary-bg), black 22%);
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: pan-y;
+        }
+
+        .book-shelf-container:focus-visible {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 4px;
+        }
+
+        .book-shelf-viewport {
+            position: relative;
+            height: clamp(210px, 34vw, 275px);
+            perspective: 1100px;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.2s ease;
+            cursor: grab;
         }
-        .wheel-nav-btn:hover {
-            background: var(--accent-color);
-            color: var(--primary-bg);
-            scale: 1.1;
+
+        .book-shelf-viewport.is-dragging {
+            cursor: grabbing;
         }
-        .wheel-nav-btn.prev-btn { left: 10px; }
-        .wheel-nav-btn.next-btn { right: 10px; }
-        .wheel-counter {
+
+        .book-shelf-stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .book-shelf-card {
             position: absolute;
-            bottom: 12px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0, 0, 0, 0.7);
-            color: var(--text-color);
-            padding: 2px 10px;
-            border-radius: 12px;
-            font-size: 0.8rem;
-            border: 1px solid color-mix(in srgb, var(--accent-color), transparent 70%);
-            z-index: 20;
+            width: clamp(108px, 22vw, 152px);
+            aspect-ratio: 2 / 3;
+            border-radius: 4px 7px 7px 4px;
+            overflow: hidden;
+            cursor: pointer;
+            will-change: transform, opacity;
+            transform-style: preserve-3d;
+            box-shadow:
+                inset 3px 0 6px rgba(255, 255, 255, 0.16),
+                inset -2px 0 5px rgba(0, 0, 0, 0.35),
+                0 14px 28px rgba(0, 0, 0, 0.55);
+            border: 1px solid color-mix(in srgb, var(--text-color), transparent 85%);
+            background: color-mix(in srgb, var(--primary-bg), black 35%);
+            transition: box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .book-shelf-card.is-active {
+            border-color: color-mix(in srgb, var(--accent-color), white 25%);
+            box-shadow:
+                inset 3px 0 6px rgba(255, 255, 255, 0.22),
+                0 18px 36px rgba(0, 0, 0, 0.72),
+                0 0 24px color-mix(in srgb, var(--accent-color), transparent 68%);
+        }
+
+        .book-shelf-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
             pointer-events: none;
         }
-        .book-wheel-container:focus {
-            outline: 2px solid var(--accent-color);
-            outline-offset: 4px;
+
+        .shelf-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid color-mix(in srgb, var(--accent-color), transparent 35%);
+            background: color-mix(in srgb, var(--primary-bg), black 45%);
+            color: var(--text-color);
+            font-size: 1.1rem;
+            line-height: 1;
+            cursor: pointer;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(6px);
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .shelf-nav-btn:hover,
+        .shelf-nav-btn:focus-visible {
+            background: var(--accent-color);
+            color: var(--primary-bg);
+            border-color: var(--accent-color);
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .shelf-nav-btn.prev-btn { left: 10px; }
+        .shelf-nav-btn.next-btn { right: 10px; }
+
+        .book-shelf-info {
+            max-width: 560px;
+            margin: 0.75rem auto 0;
+            padding: 0.9rem 1.1rem;
+            text-align: center;
+            border-top: 1px solid color-mix(in srgb, var(--accent-color), transparent 78%);
+            animation: shelfFadeIn 0.2s ease;
+        }
+
+        @keyframes shelfFadeIn {
+            from { opacity: 0.35; transform: translateY(3px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .book-shelf-info h3 {
+            margin: 0 0 0.2rem;
+            font-size: 1.15rem;
+            line-height: 1.3;
+        }
+
+        .book-shelf-info .author {
+            margin: 0 0 0.65rem;
+            font-size: 0.92rem;
+            opacity: 0.82;
+        }
+
+        .book-shelf-info .book-card-details {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 0.4rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .book-shelf-info .book-card-details p {
+            margin: 0;
+        }
+
+        .book-shelf-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            margin-top: 0.85rem;
+        }
+
+        .book-shelf-dots {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            max-width: 380px;
+        }
+
+        .book-shelf-dot {
+            width: 8px;
+            height: 8px;
+            padding: 0;
+            border: 0;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--text-color), transparent 72%);
+            cursor: pointer;
+            transition: width 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .book-shelf-dot:hover {
+            background: color-mix(in srgb, var(--accent-color), transparent 30%);
+            transform: scale(1.2);
+        }
+
+        .book-shelf-dot[aria-current="true"] {
+            width: 22px;
+            background: var(--accent-color);
+        }
+
+        .book-shelf-counter {
+            font-size: 0.78rem;
+            opacity: 0.75;
+            font-variant-numeric: tabular-nums;
+        }
+
+        @media (max-width: 520px) {
+            .shelf-nav-btn {
+                width: 32px;
+                height: 32px;
+                font-size: 0.95rem;
+            }
+            .shelf-nav-btn.prev-btn { left: 6px; }
+            .shelf-nav-btn.next-btn { right: 6px; }
         }
     `;
     document.head.appendChild(styleHeader);
 
-    // grab cards
-    let cards = Array.from(grid.querySelectorAll('.book-card'));
+    // parse cards from the reading list
+    const cards = Array.from(grid.querySelectorAll('.book-card'));
     cards.forEach((card, index) => {
         card.style.viewTransitionName = `book-card-${index}`;
     });
 
-    // parse book data for the carousel
-    let bookData = cards.map((card, index) => ({
-        title: card.querySelector('h3').innerHTML,
-        author: card.querySelector('.author').textContent,
-        img: card.querySelector('img').src,
-        detailsHtml: card.querySelector('.book-card-details').innerHTML,
-        sortTitle: card.getAttribute('data-title') || '',
-        sortAuthor: card.getAttribute('data-author') || '',
-        sortDate: card.getAttribute('data-date') || '',
-        cardElement: card
-    }));
+    const bookData = cards.map((card) => {
+        const titleEl = card.querySelector('h3');
+        const imgEl = card.querySelector('img');
+        return {
+            titleHtml: titleEl ? titleEl.innerHTML : '',
+            plainTitle: titleEl ? titleEl.textContent.trim() : 'Book cover',
+            author: card.querySelector('.author')?.textContent.trim() || '',
+            img: imgEl?.getAttribute('src') || '',
+            detailsHtml: card.querySelector('.book-card-details')?.innerHTML || '',
+            cardElement: card
+        };
+    });
 
-    // build carousel DOM shell
-    const wheelContainer = document.createElement('div');
-    wheelContainer.className = 'book-wheel-container';
-    wheelContainer.setAttribute('tabindex', '0');
-    wheelContainer.setAttribute('role', 'region');
-    wheelContainer.setAttribute('aria-label', 'Interactive book carousel');
-    wheelContainer.style.touchAction = 'pan-y';
+    // build shelf DOM
+    const container = document.createElement('div');
+    container.className = 'book-shelf-container';
+    container.setAttribute('tabindex', '0');
+    container.setAttribute('role', 'region');
+    container.setAttribute('aria-roledescription', 'carousel');
+    container.setAttribute('aria-label', 'Recommended reading shelf');
+    container.hidden = true;
+
+    const viewport = document.createElement('div');
+    viewport.className = 'book-shelf-viewport';
+
+    const stage = document.createElement('div');
+    stage.className = 'book-shelf-stage';
 
     const prevBtn = document.createElement('button');
-    prevBtn.className = 'wheel-nav-btn prev-btn';
+    prevBtn.type = 'button';
+    prevBtn.className = 'shelf-nav-btn prev-btn';
     prevBtn.innerHTML = '&#10094;';
     prevBtn.setAttribute('aria-label', 'Previous book');
 
     const nextBtn = document.createElement('button');
-    nextBtn.className = 'wheel-nav-btn next-btn';
+    nextBtn.type = 'button';
+    nextBtn.className = 'shelf-nav-btn next-btn';
     nextBtn.innerHTML = '&#10095;';
     nextBtn.setAttribute('aria-label', 'Next book');
 
-    const counter = document.createElement('div');
-    counter.className = 'wheel-counter';
+    viewport.append(prevBtn, stage, nextBtn);
 
     const infoPanel = document.createElement('div');
-    infoPanel.className = 'book-wheel-info-panel';
+    infoPanel.className = 'book-shelf-info';
+    infoPanel.setAttribute('aria-live', 'polite');
 
-    const wheel = document.createElement('div');
-    wheel.className = 'book-wheel';
+    const footer = document.createElement('div');
+    footer.className = 'book-shelf-footer';
 
-    wheelContainer.appendChild(prevBtn);
-    wheelContainer.appendChild(infoPanel);
-    wheelContainer.appendChild(wheel);
-    wheelContainer.appendChild(nextBtn);
-    wheelContainer.appendChild(counter);
-    grid.parentNode.insertBefore(wheelContainer, grid);
+    const dotsWrap = document.createElement('div');
+    dotsWrap.className = 'book-shelf-dots';
 
+    const counter = document.createElement('span');
+    counter.className = 'book-shelf-counter';
+
+    footer.append(dotsWrap, counter);
+    container.append(viewport, infoPanel, footer);
+    grid.parentNode.insertBefore(container, grid);
+
+    // toggle button in .sort-controls
     let isGridView = true;
-    grid.style.display = 'grid';
-    wheelContainer.style.display = 'none';
-
-    // toggle view button
     const viewToggleBtn = document.createElement('button');
+    viewToggleBtn.type = 'button';
     viewToggleBtn.className = 'view-toggle-btn';
-    viewToggleBtn.innerHTML = 'Carousel view';
+    viewToggleBtn.textContent = 'Shelf view';
+    viewToggleBtn.setAttribute('aria-pressed', 'false');
     sortControls.appendChild(viewToggleBtn);
 
-    viewToggleBtn.addEventListener('click', () => {
-        isGridView = !isGridView;
-        if (isGridView) {
-            grid.style.display = 'grid';
-            wheelContainer.style.display = 'none';
-            viewToggleBtn.innerHTML = 'Carousel view';
-        } else {
-            grid.style.display = 'none';
-            wheelContainer.style.display = 'flex';
-            viewToggleBtn.innerHTML = 'Grid view';
-            updateWheelItems();
-        }
-    });
+    // shelf state
+    let targetIndex = 0;
+    let virtualIndex = 0;
+    let rafId = null;
+    let cardNodes = [];
+    let dotNodes = [];
 
-    // carousel state
-    let activeIndex = 0;
-    let currentRotation = -90;
-    let isDragging = false;
+    // drag state
+    let isPointerDown = false;
+    let hasDragged = false;
+    let blockClick = false;
     let startX = 0;
-    let startAngle = 0;
-    let cachedItems = [];
-    let infoTimeoutId = null;
+    let startVirtual = 0;
 
-    function buildWheel() {
-        const N = bookData.length;
-        if (N === 0) {
-            wheel.innerHTML = '';
-            cachedItems = [];
-            return;
-        }
-
-        const items = bookData.map((book, i) => {
-            const item = document.createElement('div');
-            item.className = 'wheel-item';
-            item.dataset.index = i;
-            
-            const angle = i * (360 / N);
-            item.style.setProperty('--angle', angle);
-            item.innerHTML = `<img src="${book.img}" alt="${book.title}" draggable="false" loading="lazy">`;
-            
-            item.addEventListener('click', (e) => {
-                if (isDragging) return;
-                e.stopPropagation();
-                setActiveBook(i);
-            });
-            
-            return item;
-        });
-
-        cachedItems = items;
-        wheel.replaceChildren(...items);
-        updateWheelItems();
+    function mod(n, m) {
+        return ((n % m) + m) % m;
     }
 
-    function updateWheelItems() {
+    function shortestDelta(from, to, n) {
+        let d = mod(to - from, n);
+        if (d > n / 2) d -= n;
+        return d;
+    }
+
+    function buildShelf() {
+        const N = bookData.length;
+        stage.innerHTML = '';
+        dotsWrap.innerHTML = '';
+        cardNodes = [];
+        dotNodes = [];
+
+        if (N === 0) return;
+
+        bookData.forEach((book, i) => {
+            const item = document.createElement('div');
+            item.className = 'book-shelf-card';
+            item.dataset.index = i;
+
+            const img = document.createElement('img');
+            img.src = book.img;
+            img.alt = book.plainTitle;
+            img.draggable = false;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            item.appendChild(img);
+
+            item.addEventListener('click', () => {
+                if (blockClick) return;
+                if (i === targetIndex) {
+                    // clicking the centered book opens its link if present
+                    const link = infoPanel.querySelector('a');
+                    if (link) link.focus();
+                } else {
+                    setActiveBook(i);
+                }
+            });
+
+            stage.appendChild(item);
+            cardNodes.push(item);
+
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'book-shelf-dot';
+            dot.setAttribute('aria-label', `Show ${book.plainTitle}`);
+            dot.title = book.plainTitle;
+            dot.addEventListener('click', () => setActiveBook(i));
+            dotsWrap.appendChild(dot);
+            dotNodes.push(dot);
+        });
+
+        renderPositions();
+        updateInfo();
+    }
+
+    function renderPositions() {
         const N = bookData.length;
         if (N === 0) return;
 
-        wheel.style.setProperty('--parent-rotation', currentRotation);
-        wheel.style.transform = `rotate(${currentRotation}deg)`;
+        const stageWidth = stage.clientWidth || 640;
+        const primaryStep = Math.min(142, Math.max(88, stageWidth * 0.21));
+        const secondaryStep = Math.min(78, Math.max(48, stageWidth * 0.11));
 
-        cachedItems.forEach(item => {
-            const idx = parseInt(item.dataset.index, 10);
-            let diff = Math.abs(idx - activeIndex);
-            let distance = Math.min(diff, N - diff);
-            
-            if (distance === 0) {
-                item.classList.add('active');
-                item.style.setProperty('--item-scale', '1.3');
-                item.style.setProperty('--item-opacity', '1');
-                item.style.setProperty('--item-z-index', '10');
-            } else if (distance === 1) {
-                item.classList.remove('active');
-                item.style.setProperty('--item-scale', '1.05');
-                item.style.setProperty('--item-opacity', '0.85');
-                item.style.setProperty('--item-z-index', '8');
-            } else if (distance === 2) {
-                item.classList.remove('active');
-                item.style.setProperty('--item-scale', '0.85');
-                item.style.setProperty('--item-opacity', '0.6');
-                item.style.setProperty('--item-z-index', '6');
-            } else if (distance === 3) {
-                item.classList.remove('active');
-                item.style.setProperty('--item-scale', '0.7');
-                item.style.setProperty('--item-opacity', '0.35');
-                item.style.setProperty('--item-z-index', '4');
+        cardNodes.forEach((node, i) => {
+            const offset = shortestDelta(virtualIndex, i, N);
+            const abs = Math.abs(offset);
+
+            if (abs > 3.6) {
+                node.style.opacity = '0';
+                node.style.visibility = 'hidden';
+                node.style.pointerEvents = 'none';
+                node.classList.remove('is-active');
+                return;
+            }
+
+            const sign = Math.sign(offset);
+            const tx = sign * (Math.min(abs, 1) * primaryStep + Math.max(0, abs - 1) * secondaryStep);
+            const tz = abs < 0.5 ? 55 - abs * 60 : -abs * 52;
+            const ry = -sign * Math.min(abs * 26, 42);
+            const scale = Math.max(0.68, 1.08 - abs * 0.13);
+            const opacity = Math.max(0, 1 - abs * 0.23);
+
+            node.style.visibility = 'visible';
+            node.style.pointerEvents = 'auto';
+            node.style.opacity = opacity.toFixed(3);
+            node.style.zIndex = String(Math.round(30 - abs * 6));
+            node.style.transform =
+                `translate3d(${tx.toFixed(1)}px, 0, ${tz.toFixed(1)}px) ` +
+                `rotateY(${ry.toFixed(1)}deg) ` +
+                `scale(${scale.toFixed(3)})`;
+
+            node.classList.toggle('is-active', abs < 0.35);
+        });
+    }
+
+    function updateInfo() {
+        const N = bookData.length;
+        const activeBook = bookData[targetIndex];
+        if (!activeBook) return;
+
+        // re-trigger subtle fade animation
+        infoPanel.style.animation = 'none';
+        void infoPanel.offsetWidth;
+        infoPanel.style.animation = '';
+
+        infoPanel.innerHTML = `
+            <h3></h3>
+            <p class="author"></p>
+            <div class="book-card-details"></div>
+        `;
+        infoPanel.querySelector('h3').innerHTML = activeBook.titleHtml;
+        infoPanel.querySelector('.author').textContent = activeBook.author;
+        infoPanel.querySelector('.book-card-details').innerHTML = activeBook.detailsHtml;
+
+        counter.textContent = `${targetIndex + 1} / ${N}`;
+        dotNodes.forEach((dot, i) => {
+            if (i === targetIndex) {
+                dot.setAttribute('aria-current', 'true');
             } else {
-                item.classList.remove('active');
-                item.style.setProperty('--item-scale', '0.5');
-                item.style.setProperty('--item-opacity', '0.08');
-                item.style.setProperty('--item-z-index', '1');
+                dot.removeAttribute('aria-current');
             }
         });
+    }
 
-        counter.textContent = `${activeIndex + 1} / ${N}`;
+    function animate() {
+        const N = bookData.length;
+        if (N === 0) return;
 
-        if (infoTimeoutId) clearTimeout(infoTimeoutId);
-        infoPanel.style.opacity = '0';
-        infoPanel.style.transform = 'scale(0.95)';
-        
-        infoTimeoutId = setTimeout(() => {
-            const activeBook = bookData[activeIndex];
-            if (!activeBook) return;
-            
-            infoPanel.innerHTML = `
-              <h3 class="info-title"></h3>
-              <p class="author"></p>
-              <div class="book-card-details"></div>
-            `;
-            
-            infoPanel.querySelector('.info-title').innerHTML = activeBook.title;
-            infoPanel.querySelector('.author').textContent = activeBook.author;
-            infoPanel.querySelector('.book-card-details').innerHTML = activeBook.detailsHtml;
+        const delta = shortestDelta(virtualIndex, targetIndex, N);
+        if (prefersReducedMotion || Math.abs(delta) < 0.002) {
+            virtualIndex = targetIndex;
+            renderPositions();
+            rafId = null;
+            return;
+        }
 
-            infoPanel.style.opacity = '1';
-            infoPanel.style.transform = 'scale(1)';
-        }, 120);
+        virtualIndex += delta * 0.2;
+        renderPositions();
+        rafId = requestAnimationFrame(animate);
+    }
+
+    function startAnimation() {
+        if (!rafId) {
+            rafId = requestAnimationFrame(animate);
+        }
     }
 
     function setActiveBook(index) {
         const N = bookData.length;
         if (N === 0) return;
 
-        const targetIndex = (index + N) % N;
-        const oldIndex = activeIndex;
-        activeIndex = targetIndex;
-        
-        let diff = (activeIndex - oldIndex) % N;
-        if (diff > N / 2) diff -= N;
-        if (diff < -N / 2) diff += N;
-        
-        currentRotation -= diff * (360 / N);
-        updateWheelItems();
+        targetIndex = mod(index, N);
+        updateInfo();
+        startAnimation();
     }
 
-    buildWheel();
+    buildShelf();
 
-    // Carousel navigation listeners
-    prevBtn.addEventListener('click', (e) => { e.stopPropagation(); setActiveBook(activeIndex - 1); });
-    nextBtn.addEventListener('click', (e) => { e.stopPropagation(); setActiveBook(activeIndex + 1); });
+    // view toggle (grid <-> shelf)
+    viewToggleBtn.addEventListener('click', () => {
+        const toggle = () => {
+            isGridView = !isGridView;
+            grid.style.display = isGridView ? '' : 'none';
+            container.hidden = isGridView;
+            viewToggleBtn.textContent = isGridView ? 'Shelf view' : 'Grid view';
+            viewToggleBtn.setAttribute('aria-pressed', String(!isGridView));
 
-    wheelContainer.addEventListener('keydown', (e) => {
+            if (!isGridView) {
+                virtualIndex = targetIndex;
+                renderPositions();
+            }
+        };
+
+        if (document.startViewTransition && !prefersReducedMotion) {
+            document.startViewTransition(toggle);
+        } else {
+            toggle();
+        }
+    });
+
+    // buttons & keyboard navigation
+    prevBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setActiveBook(targetIndex - 1);
+    });
+
+    nextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setActiveBook(targetIndex + 1);
+    });
+
+    container.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
             e.preventDefault();
-            setActiveBook(activeIndex - 1);
+            setActiveBook(targetIndex - 1);
         } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
             e.preventDefault();
-            setActiveBook(activeIndex + 1);
+            setActiveBook(targetIndex + 1);
         } else if (e.key === 'Home') {
             e.preventDefault();
             setActiveBook(0);
@@ -277,118 +525,120 @@
         }
     });
 
-    let isWheeling = false;
-    wheelContainer.addEventListener('wheel', (e) => {
+    // only intercept horizontal wheel/trackpad gestures
+    let wheelCooldown = false;
+    viewport.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 12) return;
         e.preventDefault();
-        if (isWheeling) return;
-        isWheeling = true;
-        if (e.deltaY > 0 || e.deltaX > 0) setActiveBook(activeIndex + 1);
-        else setActiveBook(activeIndex - 1);
-        setTimeout(() => { isWheeling = false; }, 180);
+        if (wheelCooldown) return;
+        wheelCooldown = true;
+        setActiveBook(targetIndex + (e.deltaX > 0 ? 1 : -1));
+        setTimeout(() => { wheelCooldown = false; }, 180);
     }, { passive: false });
 
-    wheelContainer.addEventListener('pointerdown', dragStart);
-    wheelContainer.addEventListener('pointermove', dragMove);
-    wheelContainer.addEventListener('pointerup', dragEnd);
-    wheelContainer.addEventListener('pointercancel', dragEnd);
-
-    function dragStart(e) {
-        if (e.target.tagName === 'A' || e.target.closest('a') || e.target.closest('.wheel-nav-btn')) return;
-        isDragging = true;
+    // pointer drag & snap
+    viewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, a')) return;
+        isPointerDown = true;
+        hasDragged = false;
         startX = e.clientX;
-        startAngle = currentRotation;
-        if (wheelContainer.setPointerCapture) {
-            try { wheelContainer.setPointerCapture(e.pointerId); } catch (err) {}
+        startVirtual = virtualIndex;
+        if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
         }
-        wheel.style.transition = 'none';
+    });
+
+    viewport.addEventListener('pointermove', (e) => {
+        if (!isPointerDown) return;
+        const dx = e.clientX - startX;
+
+        if (!hasDragged && Math.abs(dx) > 6) {
+            hasDragged = true;
+            viewport.classList.add('is-dragging');
+            try { viewport.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+
+        if (hasDragged) {
+            const dragStep = Math.max(95, (stage.clientWidth || 640) * 0.2);
+            virtualIndex = startVirtual - dx / dragStep;
+            renderPositions();
+        }
+    });
+
+    function endDrag(e) {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        viewport.classList.remove('is-dragging');
+
+        if (hasDragged) {
+            try { viewport.releasePointerCapture(e.pointerId); } catch (_) {}
+            blockClick = true;
+            requestAnimationFrame(() => { blockClick = false; });
+
+            const N = bookData.length;
+            const snapped = mod(Math.round(virtualIndex), N);
+            setActiveBook(snapped);
+        }
     }
 
-    function dragMove(e) {
-        if (!isDragging) return;
-        const deltaX = e.clientX - startX;
-        currentRotation = startAngle + (deltaX * 0.45);
-        wheel.style.setProperty('--parent-rotation', currentRotation);
-        wheel.style.transform = `rotate(${currentRotation}deg)`;
-    }
-
-    function dragEnd(e) {
-        if (!isDragging) return;
-        isDragging = false;
-        if (e && wheelContainer.releasePointerCapture) {
-            try { wheelContainer.releasePointerCapture(e.pointerId); } catch (err) {}
-        }
-        wheel.style.transition = '';
-        
-        const N = bookData.length;
-        let closestIndex = activeIndex;
-        let minDiff = Infinity;
-        
-        bookData.forEach((book, i) => {
-            const localAngle = i * (360 / N);
-            const screenAngle = (localAngle + currentRotation) % 360;
-            let diff = (screenAngle + 90) % 360;
-            if (diff > 180) diff -= 360;
-            if (diff < -180) diff += 360;
-            if (Math.abs(diff) < minDiff) {
-                minDiff = Math.abs(diff);
-                closestIndex = i;
-            }
-        });
-        setActiveBook(closestIndex);
-    }
+    viewport.addEventListener('pointerup', endDrag);
+    viewport.addEventListener('pointercancel', endDrag);
+    window.addEventListener('resize', () => {
+        if (!isGridView) renderPositions();
+    });
 
     // sort controls + view transitions
-    const buttons = Array.from(sortControls.querySelectorAll('button[data-sort-by]'));
-    buttons.forEach(button => {
+    const sortButtons = Array.from(sortControls.querySelectorAll('button[data-sort-by]'));
+    sortButtons.forEach((button) => {
         button.addEventListener('click', () => {
             const sortKey = button.dataset.sortBy;
             const sortType = button.dataset.sortType || 'text';
             const currentlyActive = button.classList.contains('active');
-            const currentDir = button.classList.contains('desc') ? 'asc' : 'desc';
-            const dir = currentlyActive ? currentDir : 'asc';
+            const dir = currentlyActive && button.classList.contains('asc') ? 'desc' : 'asc';
 
-            buttons.forEach(btn => btn.classList.remove('active', 'asc', 'desc'));
+            sortButtons.forEach((btn) => btn.classList.remove('active', 'asc', 'desc'));
             button.classList.add('active', dir);
 
-            const activeBook = bookData[activeIndex];
+            const activeBook = bookData[targetIndex];
 
-            // re-sort the cards array
             cards.sort((a, b) => {
-                const valA = a.dataset[sortKey];
-                const valB = b.dataset[sortKey];
-
+                const valA = a.dataset[sortKey] || '';
+                const valB = b.dataset[sortKey] || '';
                 let comparison = 0;
+
                 if (sortType === 'date') {
-                    comparison = new Date(valA) - new Date(valB);
+                    const timeA = valA ? Date.parse(valA) : NaN;
+                    const timeB = valB ? Date.parse(valB) : NaN;
+                    if (Number.isNaN(timeA) && Number.isNaN(timeB)) comparison = 0;
+                    else if (Number.isNaN(timeA)) return 1; // push missing dates to end
+                    else if (Number.isNaN(timeB)) return -1;
+                    else comparison = timeA - timeB;
                 } else {
                     comparison = valA.localeCompare(valB, undefined, { sensitivity: 'base' });
                 }
 
-                return (dir === 'asc') ? comparison : -comparison;
+                return dir === 'asc' ? comparison : -comparison;
             });
 
-            // keep bookData synchronized with the cards order
             bookData.sort((a, b) => cards.indexOf(a.cardElement) - cards.indexOf(b.cardElement));
 
             const updateDOM = () => {
                 const frag = document.createDocumentFragment();
-                cards.forEach(card => frag.appendChild(card));
-                grid.innerHTML = '';
-                grid.appendChild(frag);
+                cards.forEach((card) => frag.appendChild(card));
+                grid.replaceChildren(frag);
             };
 
-            if (document.startViewTransition && isGridView) {
+            if (document.startViewTransition && isGridView && !prefersReducedMotion) {
                 document.startViewTransition(updateDOM);
             } else {
                 updateDOM();
             }
 
-            // sync active index and rebuild wheel in background
             const newIndex = bookData.indexOf(activeBook);
-            activeIndex = newIndex >= 0 ? newIndex : 0;
-            const N = bookData.length;
-            currentRotation = -90 - activeIndex * (360 / N);
-            buildWheel();
+            targetIndex = newIndex >= 0 ? newIndex : 0;
+            virtualIndex = targetIndex;
+            buildShelf();
         });
     });
 })();

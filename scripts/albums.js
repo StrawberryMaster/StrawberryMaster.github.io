@@ -136,16 +136,24 @@ const albumData = [
   { artist: "Dionne Bromfield", title: "Good For The Soul", cover: "https://yt3.googleusercontent.com/9kxzv7ebFagNnvVxYidtiQhLILjFitOopaZBQr50nTrZdAcj6SKglPlO9L9hjBJDhiCKbB2OHucBDHE=w544-h544-l90-rj" },
   { artist: "Silverchair", title: "Anthem For The Year 2000", cover: "https://yt3.googleusercontent.com/SpB2S9-NPpz5cMXf7YRTTf-c8C9FsSy_t3xkgMV1XPZFULk3QlNspoBQhn1jv4ONP1z1OvWFB6tihx0=w544-h544-l90-rj" },
   { artist: "Mekons", title: "So Good It Hurts", cover: "https://yt3.googleusercontent.com/XaBQIyrDeoKrVuNwqguu8G8x8O_p3-mFS39KJJehMEx93fgwCd9YyY7uDE5xitVu6WBU-Y6vY0tw13M=w544-h544-l90-rj" },
-  { artist: "M People", title: "Elegant Slumming", cover: "https://yt3.googleusercontent.com/8G6IUvlY0w2xsRDFtd3jNJNtYLGPLPaTe4z6aDe_kHBsuRD_WmyWhy9uPcEjwZeotHpxF3HSDe4l2_w=w544-h544-s-l90-rj" }
+  { artist: "M People", title: "Elegant Slumming", cover: "https://yt3.googleusercontent.com/8G6IUvlY0w2xsRDFtd3jNJNtYLGPLPaTe4z6aDe_kHBsuRD_WmyWhy9uPcEjwZeotHpxF3HSDe4l2_w=w544-h544-s-l90-rj" },
+  
+  { artist: "Tricky, Martina Topley-Bird", title: "Maxinquaye", cover: "https://yt3.googleusercontent.com/LAJ5W7aEGVX7scDo_8j6CNRCDq7VgiG3XrGLc_dc6FTy8roL_MYavcoQ6-wu46QuCgaB_3zSO-tPc9M=w544-h544-l90-rj" },
+  { artist: "Curve", title: "The Way of Curve", cover: "https://yt3.googleusercontent.com/Ix16aIm2Sw4vsLkPEkQ9p7aVbLkGHRGV-o2qCeKCdmUTzF-0kLcxSZsemsCCUkNXERLVx-9EUGFoA78=w544-h544-l90-rj" },
+  { artist: "The Church", title: "Starfish", cover: "https://yt3.googleusercontent.com/rGLInxNFJRlL97akPggt_WMFJQOYN-fw9Z5CtbHYLAml6q82D1GBCAxrIRPr8FPDXv8s6mP6-ekAcdw=w544-h544-s-l90-rj" },
+  { artist: "Gary Numan", title: "Berserker", cover: "https://yt3.googleusercontent.com/NHaijbUJWL15yoIjUrdvLqxCIZ_q4dCgjHqydz2BMj4aZvV0aVvQvgX8usqd6690MDIhgELMqN1GPB1_zQ=w544-h544-l90-rj" },
+  { artist: "Hanne Boel", title: "Need", cover: "https://yt3.googleusercontent.com/oh8QyK1PmoBDais7yRBugYtMZ40ZYKTbmugu_uxmTXYV4L2TaedNh81lPDc5OCMm-1ewswp32qGxBvJ4=w544-h544-l90-rj" },
+  
+  { artist: "Babyface", title: "Grown & Sexy", cover: "https://yt3.googleusercontent.com/vONondv-njYlrrcYjohmEsjNwDyrv0XZlQUn7EmVj6DZVME0YyVhht2GglrbpDgwAOXTf12xDpsamG3Q=w544-h544-l90-rj" }
   
 ];
 
 class AlbumGridManager {
   constructor(albums, containerId) {
-    this.albumData = albums;
+    this.albumData = Array.isArray(albums) ? albums : [];
     this.reserveAlbums = [];
     this.gridContainer = document.getElementById(containerId);
-    
+
     // dragging state
     this.draggedItem = null;
     this.startX = 0;
@@ -157,9 +165,19 @@ class AlbumGridManager {
     this.rafId = null;
     this.lastSwapTime = 0;
 
-    // mobile double-tap tracking
+    // touch double-tap tracking
     this.lastTapTime = 0;
     this.lastTapTarget = null;
+    this.lastTapX = 0;
+    this.lastTapY = 0;
+    this.lastTouchSwapTime = 0;
+    this.lastTouchSwapCard = null;
+
+    // per-card async state
+    this.swapStates = new WeakMap();
+    this.dropTimers = new WeakMap();
+    this.flipTimers = new WeakMap();
+    this.liveRegion = null;
 
     // bind event callbacks
     this.handlePointerDown = this.handlePointerDown.bind(this);
@@ -183,14 +201,52 @@ class AlbumGridManager {
     this.gridContainer.setAttribute('role', 'list');
     this.gridContainer.setAttribute('aria-label', 'Album collage grid');
 
+    this.ensureLiveRegion();
+
     const shuffled = this.shuffleArray([...this.albumData]);
     const activeAlbums = shuffled.slice(0, 25);
     this.reserveAlbums = shuffled.slice(25);
 
     this.gridContainer.innerHTML = '';
+    const fragment = document.createDocumentFragment();
     activeAlbums.forEach(album => {
-      this.gridContainer.appendChild(this.createAlbumCard(album));
+      fragment.appendChild(this.createAlbumCard(album));
     });
+    this.gridContainer.appendChild(fragment);
+  }
+
+  ensureLiveRegion() {
+    if (this.liveRegion && this.liveRegion.isConnected) return;
+    const region = document.createElement('div');
+    region.setAttribute('aria-live', 'polite');
+    region.setAttribute('aria-atomic', 'true');
+    Object.assign(region.style, {
+      position: 'absolute',
+      width: '1px',
+      height: '1px',
+      padding: '0',
+      margin: '-1px',
+      overflow: 'hidden',
+      clip: 'rect(0, 0, 0, 0)',
+      whiteSpace: 'nowrap',
+      border: '0'
+    });
+    this.gridContainer.parentNode?.insertBefore(region, this.gridContainer.nextSibling);
+    this.liveRegion = region;
+  }
+
+  announce(message) {
+    if (!this.liveRegion) return;
+    this.liveRegion.textContent = '';
+    requestAnimationFrame(() => {
+      if (this.liveRegion && this.liveRegion.isConnected) {
+        this.liveRegion.textContent = message;
+      }
+    });
+  }
+
+  formatAriaLabel(album) {
+    return `${album.artist} - ${album.title}. Press Enter or double click to swap album, Space to flip, and use Arrow keys to reorder.`;
   }
 
   createAlbumCard(album) {
@@ -199,23 +255,42 @@ class AlbumGridManager {
     card.setAttribute('draggable', 'false');
     card.setAttribute('tabindex', '0');
     card.setAttribute('role', 'listitem');
-    card.setAttribute('aria-label', `${album.artist} - ${album.title}. Press Enter or double click to swap album, and use Arrow keys to reorder.`);
+    card.setAttribute('aria-label', this.formatAriaLabel(album));
     card.style.touchAction = 'none';
 
-    card.albumData = album; 
+    card.albumData = album;
 
-    card.innerHTML = `
-      <div class="album-inner">
-        <div class="album-front">
-          <img src="${album.cover}" alt="${album.title}" loading="lazy" draggable="false">
-        </div>
-        <div class="album-back">
-          <span class="album-artist">${album.artist}</span> 
-          <hr style="width: 50%; border-color: rgba(255,255,255,0.3); margin: 0.5rem auto;">
-          <span class="album-title"><em>${album.title}</em></span>
-        </div>
-      </div>
-    `;
+    const inner = document.createElement('div');
+    inner.className = 'album-inner';
+
+    const front = document.createElement('div');
+    front.className = 'album-front';
+    const img = document.createElement('img');
+    img.src = album.cover;
+    img.alt = album.title;
+    img.loading = 'lazy';
+    img.draggable = false;
+    front.appendChild(img);
+
+    const back = document.createElement('div');
+    back.className = 'album-back';
+
+    const artistSpan = document.createElement('span');
+    artistSpan.className = 'album-artist';
+    artistSpan.textContent = album.artist;
+
+    const divider = document.createElement('hr');
+    divider.style.cssText = 'width: 50%; border-color: rgba(255,255,255,0.3); margin: 0.5rem auto;';
+
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'album-title';
+    const titleEm = document.createElement('em');
+    titleEm.textContent = album.title;
+    titleSpan.appendChild(titleEm);
+
+    back.append(artistSpan, divider, titleSpan);
+    inner.append(front, back);
+    card.appendChild(inner);
 
     // touch & pointer event listeners
     card.addEventListener('pointerdown', this.handlePointerDown);
@@ -224,6 +299,12 @@ class AlbumGridManager {
     // desktop double-click
     card.addEventListener('dblclick', (e) => {
       e.preventDefault();
+      if (
+        card === this.lastTouchSwapCard &&
+        (performance.now() - this.lastTouchSwapTime) < 450
+      ) {
+        return;
+      }
       this.swapAlbum(card);
     });
 
@@ -232,8 +313,14 @@ class AlbumGridManager {
 
   // swap album logic
   swapAlbum(cardElement) {
-    if (this.reserveAlbums.length === 0) return;
+    if (!cardElement || this.reserveAlbums.length === 0) return;
 
+    const prevState = this.swapStates.get(cardElement);
+    if (prevState?.timerId) {
+      clearTimeout(prevState.timerId);
+    }
+
+    const token = (prevState?.token ?? 0) + 1;
     const randomIndex = Math.floor(Math.random() * this.reserveAlbums.length);
     const newAlbum = this.reserveAlbums[randomIndex];
     const oldAlbum = cardElement.albumData;
@@ -241,23 +328,52 @@ class AlbumGridManager {
     this.reserveAlbums[randomIndex] = oldAlbum;
     cardElement.albumData = newAlbum;
 
+    // preload cover image during swap animation window
+    if (typeof Image !== 'undefined') {
+      const preload = new Image();
+      preload.src = newAlbum.cover;
+    }
+
     cardElement.classList.add('swapping');
 
-    setTimeout(() => {
+    const timerId = setTimeout(() => {
+      const currentState = this.swapStates.get(cardElement);
+      if (!currentState || currentState.token !== token || !cardElement.isConnected) {
+        return;
+      }
+      currentState.timerId = null;
+
       const img = cardElement.querySelector('img');
       const artist = cardElement.querySelector('.album-artist');
-      const title = cardElement.querySelector('.album-title');
+      const titleEm = cardElement.querySelector('.album-title em');
 
       if (img) {
         img.src = newAlbum.cover;
         img.alt = newAlbum.title;
       }
       if (artist) artist.textContent = newAlbum.artist;
-      if (title) title.innerHTML = `<em>${newAlbum.title}</em>`;
+      if (titleEm) titleEm.textContent = newAlbum.title;
 
-      cardElement.setAttribute('aria-label', `${newAlbum.artist} - ${newAlbum.title}. Press Enter or double click to swap album, and use Arrow keys to reorder.`);
+      cardElement.setAttribute('aria-label', this.formatAriaLabel(newAlbum));
       cardElement.classList.remove('swapping');
+      this.announce(`Swapped to ${newAlbum.artist}, ${newAlbum.title}`);
     }, 300);
+
+    this.swapStates.set(cardElement, { timerId, token });
+  }
+
+  getGridColumnCount(cards) {
+    if (cards.length < 2) return 1;
+    const firstTop = cards[0].getBoundingClientRect().top;
+    let cols = 0;
+    for (const card of cards) {
+      if (Math.abs(card.getBoundingClientRect().top - firstTop) < 5) {
+        cols++;
+      } else {
+        break;
+      }
+    }
+    return cols > 0 ? cols : 5;
   }
 
   // keyboard navigation & reordering
@@ -265,6 +381,7 @@ class AlbumGridManager {
     const card = e.currentTarget;
     const cards = [...this.gridContainer.querySelectorAll('.album-card')];
     const index = cards.indexOf(card);
+    if (index === -1) return;
 
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -278,40 +395,95 @@ class AlbumGridManager {
       return;
     }
 
+    const cols = this.getGridColumnCount(cards);
     let targetIndex = null;
     if (e.key === 'ArrowLeft') targetIndex = index - 1;
     if (e.key === 'ArrowRight') targetIndex = index + 1;
-    if (e.key === 'ArrowUp') targetIndex = index - 5;
-    if (e.key === 'ArrowDown') targetIndex = index + 5;
+    if (e.key === 'ArrowUp') targetIndex = index - cols;
+    if (e.key === 'ArrowDown') targetIndex = index + cols;
 
     if (targetIndex !== null && targetIndex >= 0 && targetIndex < cards.length) {
       e.preventDefault();
       const targetCard = cards[targetIndex];
+      const rectMap = new Map(cards.map(c => [c, c.getBoundingClientRect()]));
 
       if (targetIndex > index) {
         this.gridContainer.insertBefore(card, targetCard.nextSibling);
       } else {
         this.gridContainer.insertBefore(card, targetCard);
       }
+
+      this.animateFlip(cards, rectMap);
       card.focus();
+      this.announce(`Moved ${card.albumData.title} to position ${targetIndex + 1} of ${cards.length}`);
     }
   }
 
+  animateFlip(cards, rectMap, skipCard = null) {
+    cards.forEach((card) => {
+      if (card === skipCard) return;
+      const oldRect = rectMap.get(card);
+      if (!oldRect) return;
+
+      const newRect = card.getBoundingClientRect();
+      const dX = oldRect.left - newRect.left;
+      const dY = oldRect.top - newRect.top;
+
+      if (dX !== 0 || dY !== 0) {
+        const prevFlipTimer = this.flipTimers.get(card);
+        if (prevFlipTimer) clearTimeout(prevFlipTimer);
+
+        card.style.transition = 'none';
+        card.style.transform = `translate3d(${dX}px, ${dY}px, 0)`;
+        // force reflow so the initial offset is committed before transitioning back
+        void card.offsetWidth;
+
+        requestAnimationFrame(() => {
+          card.style.transition = 'transform 0.35s cubic-bezier(0.25, 1, 0.5, 1)';
+          card.style.transform = 'translate3d(0, 0, 0)';
+        });
+
+        const flipTimer = setTimeout(() => {
+          if (card !== this.draggedItem) {
+            card.style.transition = '';
+            card.style.transform = '';
+          }
+          this.flipTimers.delete(card);
+        }, 360);
+        this.flipTimers.set(card, flipTimer);
+      }
+    });
+  }
+
   handlePointerDown(e) {
-    if (e.button !== 0 || this.draggedItem !== null) return;
+    if (!e.isPrimary || e.button !== 0 || this.draggedItem !== null) return;
 
     const card = e.currentTarget;
 
-    // mobile double-tap detection fallback
-    const now = Date.now();
-    if (this.lastTapTarget === card && (now - this.lastTapTime) < 300) {
-      this.swapAlbum(card);
-      this.lastTapTime = 0;
-      this.lastTapTarget = null;
-      return;
+    // cancel any pending drop-reset cleanup if the card is grabbed again mid-transition
+    const pendingDropTimer = this.dropTimers.get(card);
+    if (pendingDropTimer) {
+      clearTimeout(pendingDropTimer);
+      this.dropTimers.delete(card);
     }
-    this.lastTapTime = now;
-    this.lastTapTarget = card;
+
+    // touch / pen double-tap fallback (excluded for mouse, which fires native dblclick)
+    if (e.pointerType !== 'mouse') {
+      const now = performance.now();
+      const tapDist = Math.hypot(e.clientX - this.lastTapX, e.clientY - this.lastTapY);
+      if (this.lastTapTarget === card && (now - this.lastTapTime) < 300 && tapDist < 30) {
+        this.lastTapTime = 0;
+        this.lastTapTarget = null;
+        this.lastTouchSwapTime = now;
+        this.lastTouchSwapCard = card;
+        this.swapAlbum(card);
+        return;
+      }
+      this.lastTapTime = now;
+      this.lastTapTarget = card;
+      this.lastTapX = e.clientX;
+      this.lastTapY = e.clientY;
+    }
 
     this.draggedItem = card;
     this.pointerId = e.pointerId;
@@ -352,6 +524,9 @@ class AlbumGridManager {
     if (!this.isDragging) {
       if (Math.hypot(dx, dy) > moveThreshold) {
         this.isDragging = true;
+        this.lastTapTarget = null;
+        this.lastTapTime = 0;
+        this.draggedItem.style.transition = '';
         this.draggedItem.classList.add('dragging');
         this.gridContainer.classList.add('is-dragging');
         window.getSelection()?.removeAllRanges();
@@ -363,7 +538,7 @@ class AlbumGridManager {
     // move dragged element visually
     this.draggedItem.style.transform = `translate3d(${dx}px, ${dy}px, 0px) scale(1.05) rotate(2deg)`;
 
-    // throttle swap frequency to eliminate boundary oscillation
+    // throttle swap frequency
     const now = performance.now();
     if (now - this.lastSwapTime < 120) return;
 
@@ -392,9 +567,11 @@ class AlbumGridManager {
       }
     }
 
-    // this must be close enough to warrant a reorder
-    const swapDistanceThreshold = draggedRect.width * 0.75;
-    if (closestCard && closestDist < swapDistanceThreshold) {
+    if (!closestCard) return;
+
+    // compare against unrotated sibling width
+    const swapDistanceThreshold = closestCard.getBoundingClientRect().width * 0.75;
+    if (closestDist < swapDistanceThreshold) {
       const targetIndex = cards.indexOf(closestCard);
       if (targetIndex === -1 || targetIndex === draggedIndex) return;
 
@@ -423,27 +600,9 @@ class AlbumGridManager {
 
       this.lastSwapTime = now;
 
-      // FLIP animate affected cards
+      // FLIP animate affected sibling cards
       const newCards = [...this.gridContainer.querySelectorAll('.album-card')];
-      newCards.forEach((card) => {
-        if (card === this.draggedItem) return;
-        const oldRect = rectMap.get(card);
-        if (!oldRect) return;
-
-        const newRect = card.getBoundingClientRect();
-        const dX = oldRect.left - newRect.left;
-        const dY = oldRect.top - newRect.top;
-
-        if (dX !== 0 || dY !== 0) {
-          card.style.transition = 'none';
-          card.style.transform = `translate3d(${dX}px, ${dY}px, 0)`;
-
-          requestAnimationFrame(() => {
-            card.style.transition = 'transform 0.35s cubic-bezier(0.25, 1, 0.5, 1)';
-            card.style.transform = 'translate3d(0, 0, 0)';
-          });
-        }
-      });
+      this.animateFlip(newCards, rectMap, this.draggedItem);
     }
   }
 
@@ -473,22 +632,46 @@ class AlbumGridManager {
       const finalizeReset = () => {
         if (cleaned) return;
         cleaned = true;
-
-        this.gridContainer.querySelectorAll('.album-card').forEach(c => {
-          c.style.transition = '';
-          c.style.transform = '';
-        });
-
+        this.dropTimers.delete(card);
         card.removeEventListener('transitionend', finalizeReset);
+
+        if (card !== this.draggedItem) {
+          card.style.transition = '';
+          card.style.transform = '';
+        }
       };
 
       card.addEventListener('transitionend', finalizeReset);
-      setTimeout(finalizeReset, 350);
+      const timerId = setTimeout(finalizeReset, 350);
+      this.dropTimers.set(card, timerId);
     }
 
     this.draggedItem = null;
     this.pointerId = null;
     this.isDragging = false;
+  }
+
+  destroy() {
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    window.removeEventListener('pointermove', this.handlePointerMove);
+    window.removeEventListener('pointerup', this.handlePointerUp);
+    window.removeEventListener('pointercancel', this.handlePointerUp);
+
+    if (this.gridContainer) {
+      this.gridContainer.querySelectorAll('.album-card').forEach(card => {
+        const swapState = this.swapStates.get(card);
+        if (swapState?.timerId) clearTimeout(swapState.timerId);
+        const dropTimer = this.dropTimers.get(card);
+        if (dropTimer) clearTimeout(dropTimer);
+        const flipTimer = this.flipTimers.get(card);
+        if (flipTimer) clearTimeout(flipTimer);
+      });
+    }
+    this.liveRegion?.remove();
+    this.liveRegion = null;
   }
 }
 
